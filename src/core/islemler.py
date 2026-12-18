@@ -1,7 +1,6 @@
 
 import numpy as np
-from PIL import Image
-from PIL import ImageFilter
+from PIL import Image, ImageFilter
 from PIL import ImageDraw, ImageFont
 
 
@@ -13,6 +12,8 @@ def yukle(yol: str) -> np.ndarray:
 def kaydet(d: np.ndarray, yol: str) -> None:
     """NumPy dizisini fotoğraf dosyası olarak kaydeder."""
     Image.fromarray(d.astype(np.uint8)).save(yol)
+
+
 def gri(d: np.ndarray) -> np.ndarray:
     """Fotoğrafı gri tonlamaya dönüştürür."""
     g = (
@@ -24,19 +25,27 @@ def gri(d: np.ndarray) -> np.ndarray:
     g = g.astype(np.uint8)
 
     return np.stack([g, g, g], axis=2)
+
+
 def parlaklik(d: np.ndarray, miktar: int) -> np.ndarray:
     """Fotoğrafın parlaklığını artırır veya azaltır."""
     sonuc = d.astype(np.int16) + miktar
     return np.clip(sonuc, 0, 255).astype(np.uint8)
+
+
 def negatif(d: np.ndarray) -> np.ndarray:
     """Fotoğrafın renklerini negatife dönüştürür."""
     return (255 - d).astype(np.uint8)
+
+
 def esik(d: np.ndarray, t: int = 128) -> np.ndarray:
     """Fotoğrafı eşik değerine göre siyah-beyaza dönüştürür."""
     g = gri(d)[:, :, 0]
     bw = np.where(g >= t, 255, 0).astype(np.uint8)
 
     return np.stack([bw, bw, bw], axis=2)
+
+
 def sepya(d: np.ndarray) -> np.ndarray:
     """Fotoğrafa sepya efekti uygular."""
     r = d[:, :, 0]
@@ -50,12 +59,16 @@ def sepya(d: np.ndarray) -> np.ndarray:
     sonuc = np.stack([yr, yg, yb], axis=2)
 
     return np.clip(sonuc, 0, 255).astype(np.uint8)
+
+
 def bulanik(d: np.ndarray, yaricap: int = 3) -> np.ndarray:
     """Fotoğrafa Gaussian bulanıklaştırma uygular."""
     im = Image.fromarray(d)
     sonuc = im.filter(ImageFilter.GaussianBlur(yaricap))
 
     return np.array(sonuc)
+
+
 def kenar(d: np.ndarray) -> np.ndarray:
     """Fotoğraftaki kenarları belirginleştirir."""
     im = Image.fromarray(d).convert("L")
@@ -64,19 +77,28 @@ def kenar(d: np.ndarray) -> np.ndarray:
     kenarlar = np.array(sonuc).astype(np.uint8)
 
     return np.stack([kenarlar, kenarlar, kenarlar], axis=2)
+
+
 def keskinlestir(d: np.ndarray) -> np.ndarray:
     """Fotoğrafın keskinliğini artırır."""
     im = Image.fromarray(d)
     sonuc = im.filter(ImageFilter.SHARPEN)
 
     return np.array(sonuc)
+
+
 def dondur(d: np.ndarray) -> np.ndarray:
+    """Fotoğrafı saat yönünde 90 derece döndürür."""
     return np.rot90(d, k=-1).copy()
 
 
 def aynala(d: np.ndarray) -> np.ndarray:
+    """Fotoğrafı yatay olarak aynalar."""
     return np.fliplr(d).copy()
+
+
 def damga(d: np.ndarray, metin: str = "© Foto Filtre") -> np.ndarray:
+    """Fotoğrafın sağ alt köşesine yarı saydam damga ekler."""
     im = Image.fromarray(d).convert("RGBA")
 
     katman = Image.new("RGBA", im.size, (0, 0, 0, 0))
@@ -92,7 +114,12 @@ def damga(d: np.ndarray, metin: str = "© Foto Filtre") -> np.ndarray:
     y = im.height - yazi_yuksekligi - 25
 
     cizim.rectangle(
-        (x - 10, y - 8, x + yazi_genisligi + 10, y + yazi_yuksekligi + 8),
+        (
+            x - 10,
+            y - 8,
+            x + yazi_genisligi + 10,
+            y + yazi_yuksekligi + 8
+        ),
         fill=(0, 0, 0, 120)
     )
 
