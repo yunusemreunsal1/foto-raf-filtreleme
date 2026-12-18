@@ -2,6 +2,7 @@
 import numpy as np
 from PIL import Image
 from PIL import ImageFilter
+from PIL import ImageDraw, ImageFont
 
 
 def yukle(yol: str) -> np.ndarray:
@@ -67,5 +68,41 @@ def keskinlestir(d: np.ndarray) -> np.ndarray:
     """Fotoğrafın keskinliğini artırır."""
     im = Image.fromarray(d)
     sonuc = im.filter(ImageFilter.SHARPEN)
+
+    return np.array(sonuc)
+def dondur(d: np.ndarray) -> np.ndarray:
+    return np.rot90(d, k=-1).copy()
+
+
+def aynala(d: np.ndarray) -> np.ndarray:
+    return np.fliplr(d).copy()
+def damga(d: np.ndarray, metin: str = "© Foto Filtre") -> np.ndarray:
+    im = Image.fromarray(d).convert("RGBA")
+
+    katman = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    cizim = ImageDraw.Draw(katman)
+
+    font = ImageFont.load_default()
+
+    kutu = cizim.textbbox((0, 0), metin, font=font)
+    yazi_genisligi = kutu[2] - kutu[0]
+    yazi_yuksekligi = kutu[3] - kutu[1]
+
+    x = im.width - yazi_genisligi - 25
+    y = im.height - yazi_yuksekligi - 25
+
+    cizim.rectangle(
+        (x - 10, y - 8, x + yazi_genisligi + 10, y + yazi_yuksekligi + 8),
+        fill=(0, 0, 0, 120)
+    )
+
+    cizim.text(
+        (x, y),
+        metin,
+        font=font,
+        fill=(255, 255, 255, 220)
+    )
+
+    sonuc = Image.alpha_composite(im, katman).convert("RGB")
 
     return np.array(sonuc)
