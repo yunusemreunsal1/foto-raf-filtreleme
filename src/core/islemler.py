@@ -26,3 +26,12 @@ def parlaklik(d: np.ndarray, miktar: int) -> np.ndarray:
     """Fotoğrafın parlaklığını artırır veya azaltır."""
     sonuc = d.astype(np.int16) + miktar
     return np.clip(sonuc, 0, 255).astype(np.uint8)
+def negatif(d: np.ndarray) -> np.ndarray:
+    """Fotoğrafın renklerini negatife dönüştürür."""
+    return (255 - d).astype(np.uint8)
+def esik(d: np.ndarray, t: int = 128) -> np.ndarray:
+    """Fotoğrafı eşik değerine göre siyah-beyaza dönüştürür."""
+    g = gri(d)[:, :, 0]
+    bw = np.where(g >= t, 255, 0).astype(np.uint8)
+
+    return np.stack([bw, bw, bw], axis=2)
