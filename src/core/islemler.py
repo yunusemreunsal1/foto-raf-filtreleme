@@ -1,6 +1,7 @@
 
 import numpy as np
 from PIL import Image
+from PIL import ImageFilter
 
 
 def yukle(yol: str) -> np.ndarray:
@@ -35,3 +36,36 @@ def esik(d: np.ndarray, t: int = 128) -> np.ndarray:
     bw = np.where(g >= t, 255, 0).astype(np.uint8)
 
     return np.stack([bw, bw, bw], axis=2)
+def sepya(d: np.ndarray) -> np.ndarray:
+    """Fotoğrafa sepya efekti uygular."""
+    r = d[:, :, 0]
+    g = d[:, :, 1]
+    b = d[:, :, 2]
+
+    yr = 0.393 * r + 0.769 * g + 0.189 * b
+    yg = 0.349 * r + 0.686 * g + 0.168 * b
+    yb = 0.272 * r + 0.534 * g + 0.131 * b
+
+    sonuc = np.stack([yr, yg, yb], axis=2)
+
+    return np.clip(sonuc, 0, 255).astype(np.uint8)
+def bulanik(d: np.ndarray, yaricap: int = 3) -> np.ndarray:
+    """Fotoğrafa Gaussian bulanıklaştırma uygular."""
+    im = Image.fromarray(d)
+    sonuc = im.filter(ImageFilter.GaussianBlur(yaricap))
+
+    return np.array(sonuc)
+def kenar(d: np.ndarray) -> np.ndarray:
+    """Fotoğraftaki kenarları belirginleştirir."""
+    im = Image.fromarray(d).convert("L")
+    sonuc = im.filter(ImageFilter.FIND_EDGES)
+
+    kenarlar = np.array(sonuc).astype(np.uint8)
+
+    return np.stack([kenarlar, kenarlar, kenarlar], axis=2)
+def keskinlestir(d: np.ndarray) -> np.ndarray:
+    """Fotoğrafın keskinliğini artırır."""
+    im = Image.fromarray(d)
+    sonuc = im.filter(ImageFilter.SHARPEN)
+
+    return np.array(sonuc)
